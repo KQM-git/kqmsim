@@ -379,3 +379,16 @@ func (h *Handler) GetHexereiCount() int {
 
 	return count
 }
+
+func (h *Handler) HasYinAndYang() bool {
+	yin, yang := false, false
+	for _, char := range h.chars {
+		if char.YinYangType&info.YinYangProfoundYin != 0 {
+			yin = true
+		}
+		if char.YinYangType&info.YinYangRadiantYang != 0 {
+			yang = true
+		}
+	}
+	return yin && yang
+}

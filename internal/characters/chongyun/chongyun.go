@@ -25,6 +25,9 @@ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) er
 
 	c.fieldSrc = -601
 
+	c.IsEnlightened = true
+	c.YinYangType = info.YinYangRadiantYang
+
 	w.Character = &c
 
 	return nil

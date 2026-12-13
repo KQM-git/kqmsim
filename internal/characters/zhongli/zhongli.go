@@ -29,6 +29,9 @@ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) er
 		c.maxStele = 2
 	}
 
+	c.IsEnlightened = true
+	c.YinYangType = info.YinYangProfoundYin | info.YinYangRadiantYang
+
 	w.Character = &c
 
 	return nil

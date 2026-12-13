@@ -49,6 +49,9 @@ func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) er
 		c.SetNumCharges(action.ActionSkill, 2)
 	}
 
+	c.IsEnlightened = true
+	c.YinYangType = info.YinYangProfoundYin
+
 	w.Character = &c
 
 	return nil

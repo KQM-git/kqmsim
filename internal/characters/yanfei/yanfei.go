@@ -38,6 +38,9 @@ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) er
 		c.sealStamReduction = 0.25
 	}
 
+	c.IsEnlightened = true
+	c.YinYangType = info.YinYangRadiantYang
+
 	w.Character = &c
 
 	return nil

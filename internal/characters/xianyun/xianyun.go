@@ -35,6 +35,9 @@ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) er
 
 	c.skillSrc = noSrcVal
 
+	c.IsEnlightened = true
+	c.YinYangType = info.YinYangProfoundYin
+	
 	w.Character = &c
 
 	return nil

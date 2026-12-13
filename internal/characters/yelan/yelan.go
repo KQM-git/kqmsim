@@ -1,6 +1,7 @@
 package yelan
 
 import (
+	"github.com/genshinsim/gcsim/internal/template/accord"
 	tmpl "github.com/genshinsim/gcsim/internal/template/character"
 	"github.com/genshinsim/gcsim/internal/template/minazuki"
 	"github.com/genshinsim/gcsim/pkg/core"
@@ -49,8 +50,9 @@ func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) er
 		c.SetNumCharges(action.ActionSkill, 2)
 	}
 
-	c.IsEnlightened = true
+	// c.IsEnlightened = true
 	c.YinYangType = info.YinYangProfoundYin
+	accord.Init(s)
 
 	w.Character = &c
 

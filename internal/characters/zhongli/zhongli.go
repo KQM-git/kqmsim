@@ -1,6 +1,7 @@
 package zhongli
 
 import (
+	"github.com/genshinsim/gcsim/internal/template/accord"
 	tmpl "github.com/genshinsim/gcsim/internal/template/character"
 	"github.com/genshinsim/gcsim/pkg/core"
 	"github.com/genshinsim/gcsim/pkg/core/info"
@@ -29,8 +30,9 @@ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) er
 		c.maxStele = 2
 	}
 
-	c.IsEnlightened = true
+	// c.IsEnlightened = true
 	c.YinYangType = info.YinYangProfoundYin | info.YinYangRadiantYang
+	accord.Init(s)
 
 	w.Character = &c
 

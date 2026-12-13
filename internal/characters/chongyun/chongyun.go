@@ -1,6 +1,7 @@
 package chongyun
 
 import (
+	"github.com/genshinsim/gcsim/internal/template/accord"
 	tmpl "github.com/genshinsim/gcsim/internal/template/character"
 	"github.com/genshinsim/gcsim/pkg/core"
 	"github.com/genshinsim/gcsim/pkg/core/info"
@@ -25,8 +26,9 @@ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) er
 
 	c.fieldSrc = -601
 
-	c.IsEnlightened = true
+	// c.IsEnlightened = true
 	c.YinYangType = info.YinYangRadiantYang
+	accord.Init(s)
 
 	w.Character = &c
 

@@ -1,6 +1,7 @@
 package ganyu
 
 import (
+	"github.com/genshinsim/gcsim/internal/template/accord"
 	tmpl "github.com/genshinsim/gcsim/internal/template/character"
 	"github.com/genshinsim/gcsim/pkg/core"
 	"github.com/genshinsim/gcsim/pkg/core/action"
@@ -34,8 +35,9 @@ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) er
 		c.SetNumCharges(action.ActionSkill, 2)
 	}
 
-	c.IsEnlightened = true
+	// c.IsEnlightened = true
 	c.YinYangType = info.YinYangRadiantYang
+	accord.Init(s)
 
 	w.Character = &c
 

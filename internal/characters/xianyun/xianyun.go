@@ -1,6 +1,7 @@
 package xianyun
 
 import (
+	"github.com/genshinsim/gcsim/internal/template/accord"
 	tmpl "github.com/genshinsim/gcsim/internal/template/character"
 	"github.com/genshinsim/gcsim/pkg/core"
 	"github.com/genshinsim/gcsim/pkg/core/action"
@@ -35,9 +36,10 @@ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) er
 
 	c.skillSrc = noSrcVal
 
-	c.IsEnlightened = true
+	// c.IsEnlightened = true
 	c.YinYangType = info.YinYangProfoundYin
-	
+	accord.Init(s)
+
 	w.Character = &c
 
 	return nil

@@ -10,6 +10,8 @@ import (
 
 const (
 	c1Key = "ganyu-c1"
+	c1BurstKey = "ganyu-c1-burst-bonus"
+	c2Skillkey = "ganyu-c2-discernment"
 	c4Key = "ganyu-c4"
 	c4Dur = 180
 	c6Key = "ganyu-c6"
@@ -56,7 +58,7 @@ func (c *char) c4() {
 					x.RemoveTag(c4Key)
 					return nil
 				}
-				m[attributes.DmgP] = float64(x.GetTag(c4Key)) * 0.05
+				m[attributes.DmgP] = min(float64(x.GetTag(c4Key)) * 0.15, 0.5)
 				return m
 			},
 		})

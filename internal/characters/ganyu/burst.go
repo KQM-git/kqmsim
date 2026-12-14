@@ -27,6 +27,14 @@ func init() {
 	burstFrames[action.ActionSwap] = 122    // Q -> Swap
 }
 
+//assuming the icicles spawn 4 times slower if solo Cryo
+func GiantIcicleSlowdown() int{
+	if c.IsSoloCryo() {
+		return 4
+	}
+	return 1
+}
+
 func (c *char) Burst(p map[string]int) (action.Info, error) {
 	ai := info.AttackInfo{
 		ActorIndex: c.Index(),
@@ -46,9 +54,25 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 	burstArea := combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 10)
 	// a4 related
 	m := make([]float64, attributes.EndStatType)
-	m[attributes.CryoP] = 0.2
 	// tick every 0.3s from burstStart
-	for i := 0; i < 15*60; i += 18 {
+	for i := 0; i < 15*60; i += 18 * int(GiantIcicleSlowdown) {
+		//if 2+ cryo, gain 10 dmg% every 3 seconds
+		increase := i%180 == 0
+		if increase && !c.IsSoloCryo() {
+				c.AddAttackMod(character.AttackMod{
+				Base:         modifier.NewBaseWithHitlag("ganyu-field-2+-cryo", 180),
+				Amount: func(atk *info.AttackEvent, t info.Target) []float64 {
+				switch atk.Info.AttackTag {
+				case attacks.AttackTagElementalBurst:
+				default:
+					return nil
+				}
+				m[attributes.DmgP] = ( ( i/180 ) * 0.1 )
+				return m
+				},
+			})
+		}
+
 		// c4 related
 		c.Core.Tasks.Add(func() {
 			// burst tick
@@ -76,16 +100,36 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 					Base:         modifier.NewBaseWithHitlag("ganyu-field", 60),
 					AffectedStat: attributes.CryoP,
 					Amount: func() []float64 {
+						m[attributes.CryoP] = 0.2
 						return m
 					},
 				})
+				for _, char := range c.Core.Player.Chars() {
+					if c.IsEnlightened {
+						char.AddStatMod(character.StatMod{
+							Base:         modifier.NewBaseWithHitlag("ganyu-field-enlightenment", 60),
+							AffectedStat: attributes.DmgP,
+							Amount: func() []float64 {
+								m[attributes.DmgP] = 0.2
+								return m
+							},
+						})
+					}
+				}
+			}
+
+			enemies := c.Core.Combat.EnemiesWithinArea(burstArea, nil)
+
+			//c1 frostflake bonus
+			if c.Base.Cons >= 1 {
+				for _, e := range enemies {
+					e.AddStatus(c1BurstKey, 18, true)
+				}
 			}
 			// c4 debuff tick
 			if c.Base.Cons >= 4 {
-				enemies := c.Core.Combat.EnemiesWithinArea(burstArea, nil)
 				// increase stacks every 3s but apply c4 status on every tick
 				// c4 lingers for 3s
-				increase := i%180 == 0
 				for _, e := range enemies {
 					e.AddStatus(c4Key, c4Dur, true)
 					if increase {

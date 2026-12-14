@@ -16,6 +16,17 @@ var aimedFrames [][]int
 
 var aimedHitmarks = []int{15, 74, 103}
 
+func (c *char) EnlightenmentAimedMult() int{
+	if c.IsEnlightened && c.HasYinAndYang {
+		if c.StatusIsActive(ganyuSagefrostCodexkey) {
+			return 2
+		}
+		if c.IsSoloCryo() && c.StatusIsActive(ganyuSkillkey){
+			return 3
+		}
+	}
+}
+
 func init() {
 	aimedFrames = make([][]int, 3)
 
@@ -62,7 +73,7 @@ func (c *char) Aimed(p map[string]int) (action.Info, error) {
 		StrikeType:           attacks.StrikeTypePierce,
 		Element:              attributes.Cryo,
 		Durability:           25,
-		Mult:                 fullaim[c.TalentLvlAttack()],
+		Mult:                 fullaim[c.TalentLvlAttack() * c.EnlightenmentAimedMult()],
 		HitWeakPoint:         weakspot == 1,
 		HitlagHaltFrames:     .12 * 60,
 		HitlagOnHeadshotOnly: true,
@@ -73,6 +84,7 @@ func (c *char) Aimed(p map[string]int) (action.Info, error) {
 		ai.Element = attributes.Physical
 		ai.Mult = aim[c.TalentLvlAttack()]
 	}
+
 	// TODO: not sure if this works as intended
 	skip := 0
 	if c.Core.Status.Duration(c6Key) > 0 && hold == attacks.AimParamLv2 {
@@ -89,7 +101,7 @@ func (c *char) Aimed(p map[string]int) (action.Info, error) {
 			// make sure Frostflake Arrow and Bloom have the correct values
 			ai.Abil = "Frostflake Arrow"
 			ai.Element = attributes.Cryo
-			ai.Mult = ffa[c.TalentLvlAttack()]
+			ai.Mult = ffa[c.TalentLvlAttack() * c.EnlightenmentAimedMult()]
 
 			snap := c.Snapshot(&ai)
 			// A1:
@@ -130,6 +142,16 @@ func (c *char) Aimed(p map[string]int) (action.Info, error) {
 				travel+18, // bloom always hits 18f after the arrow
 				c1cb,
 			)
+			
+			for _,e += c.Core.Combat.Enemies(){
+				if e.StatusIsActive(c1BurstKey){
+					old := snap.Stats[attributes.DmgP]
+					snap.Stats[attributes.DmgP] += .60
+					c.Core.Log.NewEvent("c1 adding dmg%", glog.LogCharacterEvent, c.Index()).
+						Write("old", old).
+						Write("new", snap.Stats[attributes.DmgP]).
+				}
+			}
 
 			// first shot/bloom do not benefit from a1
 			c.a1Expiry = c.Core.F + 60*5
@@ -147,6 +169,17 @@ func (c *char) Aimed(p map[string]int) (action.Info, error) {
 			aimedHitmarks[hold],
 			aimedHitmarks[hold]+travel,
 		)
+	}
+
+	if c.StatusIsActive(ganyuSagefrostCodexkey) {
+		previous := c.sagefrostCodexCurrentStack
+		c.sagefrostCodexCurrentStack--
+		c.Core.Log.NewEvent("consuming sagefrost codex stack", glog.LogCharacterEvent, c.Index()).
+			Write("previous sagefrost codex stacks", previous).
+			Write("new sagefrost codex stacks", c.sagefrostCodexCurrentStack)
+		if c.sagefrostCodexCurrentStack == 0 {
+			c.DeleteStatus(ganyuSagefrostCodexkey)
+		}
 	}
 
 	return action.Info{

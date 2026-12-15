@@ -6,7 +6,9 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/attacks"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
 	"github.com/genshinsim/gcsim/pkg/core/combat"
+	"github.com/genshinsim/gcsim/pkg/core/glog"
 	"github.com/genshinsim/gcsim/pkg/core/info"
+	"github.com/genshinsim/gcsim/pkg/enemy"
 )
 
 var (
@@ -56,7 +58,19 @@ func (c *char) skillFirst() action.Info {
 		StrikeType: attacks.StrikeTypeDefault,
 		Element:    attributes.Electro,
 		Durability: 25,
-		Mult:       skill[c.TalentLvlSkill()],
+		Mult:       skill[c.TalentLvlSkill()] * c.EnlightenmentSkillBurstMult(),
+	}
+
+	cb := func(a info.AttackCB) {
+		t, ok := a.Target.(*enemy.Enemy)
+		if !ok {
+			return
+		}
+		if c.hasAccord {
+			t.AddStatus(thunderbrandKey, 600, true)
+			c.Core.Log.NewEvent("keqing thunderbrand on target", glog.LogCharacterEvent, c.Index()).
+				Write("char", c.Index())
+		}
 	}
 
 	c.Core.QueueAttack(
@@ -64,7 +78,10 @@ func (c *char) skillFirst() action.Info {
 		combat.NewCircleHit(c.Core.Combat.Player(), c.Core.Combat.PrimaryTarget(), nil, 1.6),
 		skillHitmark,
 		skillHitmark,
+		cb,
 	)
+
+	c.c1()
 
 	if c.Base.Cons >= 6 {
 		c.c6("skill")

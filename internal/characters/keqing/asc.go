@@ -3,7 +3,10 @@ package keqing
 import (
 	"github.com/genshinsim/gcsim/pkg/core/attacks"
 	"github.com/genshinsim/gcsim/pkg/core/attributes"
+	"github.com/genshinsim/gcsim/pkg/core/combat"
+	"github.com/genshinsim/gcsim/pkg/core/info"
 	"github.com/genshinsim/gcsim/pkg/core/player/character"
+	"github.com/genshinsim/gcsim/pkg/enemy"
 	"github.com/genshinsim/gcsim/pkg/modifier"
 )
 
@@ -28,7 +31,7 @@ func (c *char) a1() {
 	)
 }
 
-// When casting Starward Sword, Keqing's CRIT Rate is increased by 15%, and her Energy Recharge is increased by 15%. This effect lasts for 8s.
+// When casting Starward Sword, Keqing's CRIT Rate is increased by 15%, EM by 80, and her Energy Recharge is increased by 15%. This effect lasts for 8s.
 func (c *char) a4() {
 	if c.Base.Ascension < 4 {
 		return
@@ -40,4 +43,63 @@ func (c *char) a4() {
 			return c.a4buff
 		},
 	})
+}
+
+func (c *char) enlightenedInit() {
+	if c.Enlightened != character.EnlightenedYang {
+		return
+	}
+
+	c.hasAccord = c.Core.Player.HasAccord()
+	if !c.hasAccord {
+		return
+	}
+}
+
+func (c *char) SublimeStarslash(remove int) info.AttackCBFunc {
+	return func(a info.AttackCB) {
+		e, ok := a.Target.(*enemy.Enemy)
+		if !ok {
+			return
+		}
+		if e.Type() != info.TargettableEnemy {
+			return
+		}
+		if e.StatusIsActive(thunderbrandKey) {
+			ai := info.AttackInfo{
+				ActorIndex: c.Index(),
+				Abil:       "Sublime Starslash",
+				AttackTag:  attacks.AttackTagNone,
+				ICDTag:     attacks.ICDTagNone,
+				ICDGroup:   attacks.ICDGroupDefault,
+				StrikeType: attacks.StrikeTypeDefault,
+				Element:    attributes.Electro,
+				Durability: 25,
+				Mult:       2.8,
+			}
+			c.Core.QueueAttack(ai, combat.NewSingleTargetHit(e.Key()), 0, 0)
+			if remove == 1 {
+				e.DeleteStatus(thunderbrandKey)
+			}
+		} else if !e.StatusIsActive(thunderbrandKey) {
+			if remove != 1 {
+				e.AddStatus(thunderbrandKey, 600, true)
+				c.c1()
+			}
+		}
+	}
+}
+
+func (c *char) EnlightenmentNACAMult() float64 {
+	if c.hasAccord {
+		return 1.15
+	}
+	return 1
+}
+
+func (c *char) EnlightenmentSkillBurstMult() float64 {
+	if c.hasAccord {
+		return 1.25
+	}
+	return 1
 }

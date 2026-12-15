@@ -9,7 +9,11 @@ import (
 	"github.com/genshinsim/gcsim/pkg/core/info"
 )
 
-var burstFrames []int
+var (
+	burstFrames           []int
+	C2SublimeStarslash    info.AttackCBFunc
+	BurstSublimeStarslash info.AttackCBFunc
+)
 
 const burstHitmark = 56
 
@@ -39,22 +43,32 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 		StrikeType: attacks.StrikeTypeSlash,
 		Element:    attributes.Electro,
 		Durability: 25,
-		Mult:       burstInitial[c.TalentLvlBurst()],
+		Mult:       burstInitial[c.TalentLvlBurst()] * c.EnlightenmentSkillBurstMult(),
 	}
 	ap := combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 8)
-	c.Core.QueueAttack(ai, ap, burstHitmark, burstHitmark)
+
+	if c.Base.Cons >= 2 {
+		C2SublimeStarslash = c.SublimeStarslash(0)
+	}
+
+	c.Core.QueueAttack(ai, ap, burstHitmark, burstHitmark, C2SublimeStarslash)
 
 	// 8 hits
 	ai.Abil = "Starward Sword (Consecutive Slash)"
-	ai.Mult = burstDot[c.TalentLvlBurst()]
+	ai.Mult = burstDot[c.TalentLvlBurst()] * c.EnlightenmentSkillBurstMult()
 	for i := 82; i < 162; i += 11 {
 		c.Core.QueueAttack(ai, ap, i, i)
 	}
 
 	// final
 	ai.Abil = "Starward Sword (Last Attack)"
-	ai.Mult = burstFinal[c.TalentLvlBurst()]
-	c.Core.QueueAttack(ai, ap, 197, 197)
+	ai.Mult = burstFinal[c.TalentLvlBurst()] * c.EnlightenmentSkillBurstMult()
+
+	if c.hasAccord {
+		BurstSublimeStarslash = c.SublimeStarslash(0)
+	}
+
+	c.Core.QueueAttack(ai, ap, 197, 197, BurstSublimeStarslash)
 
 	if c.Base.Cons >= 6 {
 		c.c6("burst")

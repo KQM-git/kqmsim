@@ -12,9 +12,24 @@ import (
 
 const c2ICDKey = "keqing-c2-icd"
 
+// 15 Electro DMG% after applying Thunderbrand for 10s
+func (c *char) c1() {
+	if c.Base.Cons < 1 {
+		return
+	}
+	c.AddStatMod(character.StatMod{
+		Base:         modifier.NewBaseWithHitlag("keqing-c1", 600),
+		AffectedStat: attributes.ElectroP,
+		Amount: func() []float64 {
+			return c.c1buff
+		},
+	})
+}
+
 // When Keqing's Normal and Charged Attacks hit opponents affected by Electro,
 // they have a 50% chance of producing an Elemental Particle.
 // This effect can only occur once every 5s.
+
 func (c *char) makeC2CB() info.AttackCBFunc {
 	if c.Base.Cons < 2 {
 		return nil

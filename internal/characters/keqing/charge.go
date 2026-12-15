@@ -18,6 +18,8 @@ var (
 	chargeOffsets  = []float64{1.5, 1.8}
 )
 
+var CASublimeStarslash info.AttackCBFunc
+
 func init() {
 	chargeFrames = frames.InitAbilSlice(36)
 	chargeFrames[action.ActionSkill] = 35
@@ -28,6 +30,10 @@ func init() {
 }
 
 func (c *char) ChargeAttack(p map[string]int) (action.Info, error) {
+	if c.hasAccord {
+		CASublimeStarslash = c.SublimeStarslash(1)
+	}
+
 	ai := info.AttackInfo{
 		ActorIndex: c.Index(),
 		AttackTag:  attacks.AttackTagExtra,
@@ -39,7 +45,7 @@ func (c *char) ChargeAttack(p map[string]int) (action.Info, error) {
 	}
 	c2CB := c.makeC2CB()
 	for i, mult := range charge {
-		ai.Mult = mult[c.TalentLvlAttack()]
+		ai.Mult = mult[c.TalentLvlAttack()] * c.EnlightenmentNACAMult()
 		ai.Abil = fmt.Sprintf("Charge %v", i)
 		c.Core.QueueAttack(
 			ai,
@@ -51,6 +57,7 @@ func (c *char) ChargeAttack(p map[string]int) (action.Info, error) {
 			chargeHitmarks[i],
 			chargeHitmarks[i],
 			c2CB,
+			CASublimeStarslash,
 		)
 	}
 
@@ -68,7 +75,7 @@ func (c *char) ChargeAttack(p map[string]int) (action.Info, error) {
 			StrikeType: attacks.StrikeTypeSlash,
 			Element:    attributes.Electro,
 			Durability: 50,
-			Mult:       skillCA[c.TalentLvlSkill()],
+			Mult:       skillCA[c.TalentLvlSkill()] * c.EnlightenmentSkillBurstMult(),
 		}
 		for i := range 2 {
 			c.Core.QueueAttack(

@@ -52,13 +52,21 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
 	}
 
 	snap := c.Snapshot(&ai)
-	ap := combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 4)
 	// flower damage immediately
+	ap := combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 4)
 	c.Core.QueueAttackWithSnap(ai, snap, ap, 13, c.makeParticleCB())
-	// flower explosion is after 6 seconds
-	c.Core.QueueAttackWithSnap(ai, snap, ap, 373, c.makeParticleCB())
 
-	c.Core.Status.Add(ganyuSkillkey, 60*6)
+	// ice lotus natural explosion
+	src := c.Core.F
+	c.lotusSrc = src
+	c.Core.Tasks.Add(func() {
+		if c.lotusConsumedSrc == src {
+			return
+		}
+		c.Core.QueueAttackWithSnap(ai, snap, ap, 0, c.makeParticleCB())
+	}, 373)
+
+	c.Core.Status.Add(ganyuSkillkey, 373)
 
 	if c.hasAccord {
 		if !c.IsSoloCryo() {
@@ -104,4 +112,22 @@ func (c *char) makeParticleCB() info.AttackCBFunc {
 		done = true
 		c.Core.QueueParticle(c.Base.Key.String(), 2, attributes.Cryo, c.ParticleDelay)
 	}
+}
+
+// Enlightenment: as solo Cryo, an aimed shot consumes the active Ice Lotus,
+// cancelling its explosion and generating 2 particles immediately.
+func (c *char) consumeLotus() {
+	if !c.hasAccord || !c.IsSoloCryo() {
+		return
+	}
+	if c.lotusSrc < 0 || c.lotusConsumedSrc == c.lotusSrc {
+		return
+	}
+	if c.Core.F >= c.lotusSrc+373 {
+		return
+	}
+	c.lotusConsumedSrc = c.lotusSrc
+	c.Core.Status.Delete(ganyuSkillkey)
+	c.Core.QueueParticle(c.Base.Key.String(), 2, attributes.Cryo, 0)
+	c.Core.Log.NewEvent("ice lotus consumed by aimed shot", glog.LogCharacterEvent, c.Index())
 }

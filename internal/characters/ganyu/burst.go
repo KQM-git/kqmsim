@@ -27,10 +27,10 @@ func init() {
 	burstFrames[action.ActionSwap] = 122    // Q -> Swap
 }
 
-// assuming the icicles spawn 4 times slower if solo Cryo
-func (c *char) GiantIcicleSlowdown() int {
+// temp until the dm file gets updated
+func (c *char) EnlightenmentBurstMult() float64 {
 	if c.IsSoloCryo() {
-		return 4
+		return 6.02
 	}
 	return 1
 }
@@ -45,7 +45,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 		StrikeType: attacks.StrikeTypeDefault,
 		Element:    attributes.Cryo,
 		Durability: 25,
-		Mult:       shower[c.TalentLvlBurst()],
+		Mult:       shower[c.TalentLvlBurst()] * c.EnlightenmentBurstMult(),
 	}
 	snap := c.Snapshot(&ai)
 
@@ -55,7 +55,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 	// a4 related
 	burstBonus := make([]float64, attributes.EndStatType)
 	// tick every 0.3s from burstStart
-	for i := 0; i < 15*60; i += 18 * c.GiantIcicleSlowdown() {
+	for i := 0; i < 15*60; i += 18 {
 		// if 2+ cryo, gain 10 dmg% every 3 seconds
 		increase := i%180 == 0
 
@@ -79,15 +79,23 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 					return !e.StatusIsActive(burstMarkKey)
 				},
 			)
+
 			var pos info.Point
 			if enemy != nil {
 				pos = enemy.Pos()
-				enemy.AddStatus(burstMarkKey, 1.45*60*c.GiantIcicleSlowdown(), true) // same enemy can't be targeted again for 1.45s
 			} else {
 				pos = info.CalcRandomPointFromCenter(burstArea.Shape.Pos(), 0.5, 9.5, c.Core.Rand)
 			}
-			// deal dmg after a certain delay
-			c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(pos, nil, 2.5), 8)
+
+			if !c.IsSoloCryo() {
+				if enemy != nil {
+					enemy.AddStatus(burstMarkKey, 1.45*60, true) // same enemy can't be targeted again for 1.45s
+				}
+				// deal dmg after a certain delay
+				c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(pos, nil, 2.5), 8)
+			} else if i == 60*3 || i == 60*7.5 || i == 60*12 {
+				c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(pos, nil, 2.5), 8)
+			}
 
 			// A4:
 			// Celestial Shower grants a 20% Cryo DMG Bonus to active party members in the AoE.
@@ -103,6 +111,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 						return a4CryoBuff
 					},
 				})
+
 				for _, char := range c.Core.Player.Chars() {
 					if c.Enlightened != character.EnlightenedNone {
 						a4EnlightenedBuff := make([]float64, attributes.EndStatType)
@@ -124,7 +133,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 			// c1 frostflake bonus
 			if c.Base.Cons >= 1 {
 				for _, e := range enemies {
-					e.AddStatus(c1BurstKey, 18*c.GiantIcicleSlowdown(), true)
+					e.AddStatus(c1BurstKey, 18, true)
 				}
 			}
 			// c4 debuff tick

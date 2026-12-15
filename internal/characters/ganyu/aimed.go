@@ -145,6 +145,8 @@ func (c *char) Aimed(p map[string]int) (action.Info, error) {
 				c1cb,
 			)
 
+			c.consumeLotus()
+
 			// Ganyu 2+ Cryo sagefrostcodex bloom
 			if c.StatusIsActive(ganyuSagefrostCodexkey) {
 				ai.Abil = "Sagefrost Codex Bloom"

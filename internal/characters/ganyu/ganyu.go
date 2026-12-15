@@ -21,6 +21,8 @@ type char struct {
 	a1Expiry                   int
 	sagefrostCodexMaxStack     int
 	sagefrostCodexCurrentStack int
+	lotusSrc                   int
+	lotusConsumedSrc           int
 	hasAccord                  bool
 	isEnlightened              bool
 }
@@ -52,6 +54,9 @@ func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) er
 		c.SetNumCharges(action.ActionSkill, c.Charges(action.ActionSkill)+1)
 		c.sagefrostCodexMaxStack++
 	}
+
+	c.lotusSrc = -1
+	c.lotusConsumedSrc = -1
 
 	w.Character = &c
 

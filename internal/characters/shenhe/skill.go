@@ -71,6 +71,9 @@ func (c *char) skillPress() action.Info {
 
 	c.Core.Tasks.Add(func() {
 		snap := c.Snapshot(&ai)
+		if c.c4count > 10{
+			snap.Stats[attributes.CR] += 1
+		}
 		snap.Stats[attributes.DmgP] += c.c4()
 		c.Core.QueueAttackWithSnap(
 			ai,

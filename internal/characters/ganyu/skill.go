@@ -30,7 +30,7 @@ func (c *char) addSagefrostCodexStack() {
 	c.sagefrostCodexCurrentStack++
 	// Assuming an absurdly long duration
 	if c.sagefrostCodexCurrentStack > c.sagefrostCodexMaxStack {
-		c.sagefrostCodexCurrentStack = c.sagefrostCodexCurrentStack
+		c.sagefrostCodexCurrentStack = c.sagefrostCodexMaxStack
 		return
 	}
 	c.AddStatus(ganyuSagefrostCodexkey, 60*1800, true)
@@ -61,7 +61,7 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
 
 	c.Core.Status.Add(ganyuSkillkey, 60*6)
 
-	if c.IsEnlightened && c.HasYinAndYang{
+	if c.hasAccord{
 		if !c.IsSoloCryo(){
 			c.addSagefrostCodexStack()
 		}
@@ -69,17 +69,13 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
 
 	if c.Base.Cons >= 2{
 		c.Core.Status.Add(c2Skillkey, 60*10)
-	}
-
-
-	if c.StatusIsActive(c2Skillkey){
 		m := make([]float64, attributes.EndStatType)
 		m[attributes.ATKP] = 0.5
 		c.AddStatMod(character.StatMod{
-			Base:         modifier.NewBase("ganyu-c2-discernment", -1),
+			Base:         modifier.NewBase("ganyu-c2-discernment", 600),
 			Amount: func() []float64 {
 				return m
-			}
+			},
 		})
 	}
 

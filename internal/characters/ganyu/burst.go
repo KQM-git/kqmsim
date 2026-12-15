@@ -28,7 +28,7 @@ func init() {
 }
 
 //assuming the icicles spawn 4 times slower if solo Cryo
-func GiantIcicleSlowdown() int{
+func (c* char) GiantIcicleSlowdown() int{
 	if c.IsSoloCryo() {
 		return 4
 	}
@@ -53,28 +53,25 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 
 	burstArea := combat.NewCircleHitOnTarget(c.Core.Combat.Player(), nil, 10)
 	// a4 related
-	m := make([]float64, attributes.EndStatType)
+	burstBonus := make([]float64, attributes.EndStatType)
 	// tick every 0.3s from burstStart
-	for i := 0; i < 15*60; i += 18 * int(GiantIcicleSlowdown) {
+	for i := 0; i < 15*60; i += 18 * c.GiantIcicleSlowdown() {
 		//if 2+ cryo, gain 10 dmg% every 3 seconds
 		increase := i%180 == 0
-		if increase && !c.IsSoloCryo() {
-				c.AddAttackMod(character.AttackMod{
-				Base:         modifier.NewBaseWithHitlag("ganyu-field-2+-cryo", 180),
-				Amount: func(atk *info.AttackEvent, t info.Target) []float64 {
-				switch atk.Info.AttackTag {
-				case attacks.AttackTagElementalBurst:
-				default:
-					return nil
-				}
-				m[attributes.DmgP] = ( ( i/180 ) * 0.1 )
-				return m
-				},
-			})
-		}
 
-		// c4 related
 		c.Core.Tasks.Add(func() {
+			if increase && !c.IsSoloCryo() {
+				c.AddAttackMod(character.AttackMod{
+					Base: modifier.NewBaseWithHitlag("ganyu-field-2+-cryo", 180),
+					Amount: func(atk *info.AttackEvent, _ info.Target) []float64 {
+						if atk.Info.AttackTag != attacks.AttackTagElementalBurst {
+							return nil
+						}
+						burstBonus[attributes.DmgP] = 0.1 * float64(i/180)
+						return burstBonus
+					},
+				})
+			}
 			// burst tick
 			enemy := c.Core.Combat.RandomEnemyWithinArea(
 				burstArea,
@@ -85,7 +82,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 			var pos info.Point
 			if enemy != nil {
 				pos = enemy.Pos()
-				enemy.AddStatus(burstMarkKey, 1.45*60, true) // same enemy can't be targeted again for 1.45s
+				enemy.AddStatus(burstMarkKey, 1.45*60*c.GiantIcicleSlowdown(), true) // same enemy can't be targeted again for 1.45s
 			} else {
 				pos = info.CalcRandomPointFromCenter(burstArea.Shape.Pos(), 0.5, 9.5, c.Core.Rand)
 			}
@@ -94,24 +91,28 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 
 			// A4:
 			// Celestial Shower grants a 20% Cryo DMG Bonus to active party members in the AoE.
+			a4CryoBuff := make([]float64, attributes.EndStatType)
+			a4CryoBuff[attributes.CryoP] = 0.2
 			if c.Base.Ascension >= 4 && c.Core.Combat.Player().IsWithinArea(burstArea) {
 				active := c.Core.Player.ActiveChar()
 				active.AddStatMod(character.StatMod{
 					Base:         modifier.NewBaseWithHitlag("ganyu-field", 60),
 					AffectedStat: attributes.CryoP,
 					Amount: func() []float64 {
-						m[attributes.CryoP] = 0.2
-						return m
+						a4CryoBuff[attributes.CryoP] = 0.2
+						return a4CryoBuff
 					},
 				})
 				for _, char := range c.Core.Player.Chars() {
-					if c.IsEnlightened {
+					if c.Enlightened != character.EnlightenedNone {
+						a4EnlightenedBuff := make([]float64, attributes.EndStatType)
+						a4EnlightenedBuff[attributes.DmgP] = 0.2
 						char.AddStatMod(character.StatMod{
 							Base:         modifier.NewBaseWithHitlag("ganyu-field-enlightenment", 60),
 							AffectedStat: attributes.DmgP,
 							Amount: func() []float64 {
-								m[attributes.DmgP] = 0.2
-								return m
+								a4EnlightenedBuff[attributes.DmgP] = 0.2
+								return a4EnlightenedBuff
 							},
 						})
 					}
@@ -123,7 +124,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 			//c1 frostflake bonus
 			if c.Base.Cons >= 1 {
 				for _, e := range enemies {
-					e.AddStatus(c1BurstKey, 18, true)
+					e.AddStatus(c1BurstKey, 18*c.GiantIcicleSlowdown(), true)
 				}
 			}
 			// c4 debuff tick
@@ -133,7 +134,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 				for _, e := range enemies {
 					e.AddStatus(c4Key, c4Dur, true)
 					if increase {
-						c4Stacks := min(e.GetTag(c4Key)+1, 5)
+						c4Stacks := min(e.GetTag(c4Key)+1, 4)
 						e.SetTag(c4Key, c4Stacks)
 						c.Core.Log.NewEvent(c4Key+" tick on enemy", glog.LogCharacterEvent, c.Index()).
 							Write("stacks", c4Stacks).

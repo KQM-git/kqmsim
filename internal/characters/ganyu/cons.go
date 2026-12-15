@@ -25,8 +25,12 @@ func (c *char) c1() info.AttackCBFunc {
 	}
 	done := false
 
+	m := make([]float64, attributes.EndStatType)
+	m[attributes.DmgP] = 0.60
+
+
 	return func(a info.AttackCB) {
-		e := a.Target.(*enemy.Enemy)
+		e, ok := a.Target.(*enemy.Enemy); if !ok { return }
 		if e.Type() != info.TargettableEnemy {
 			return
 		}
@@ -41,6 +45,27 @@ func (c *char) c1() info.AttackCBFunc {
 		done = true
 		c.AddEnergy(c1Key, 2)
 	}
+}
+
+func (c *char) c1dmgbonus() {
+	m := make([]float64, attributes.EndStatType)
+	m[attributes.DmgP] = 0.6
+	c.AddAttackMod(character.AttackMod{
+		Base: modifier.NewBase("Ganyu C1 Burst Bonus", -1),
+		Amount: func(ae *info.AttackEvent, t info.Target) []float64 {
+			if ae.Info.Abil != "Frostflake Arrow Bloom" && ae.Info.Abil != "Sagefrost Codex Bloom" {
+				return nil
+			}
+			x, ok := t.(*enemy.Enemy)
+			if !ok {
+				return nil
+			}
+			if x.StatusIsActive(c1BurstKey) {
+				return m
+			}
+			return nil
+		},
+	})
 }
 
 func (c *char) c4() {

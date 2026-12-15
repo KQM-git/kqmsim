@@ -71,7 +71,7 @@ func (c *char) skillPress() action.Info {
 
 	c.Core.Tasks.Add(func() {
 		snap := c.Snapshot(&ai)
-		if c.c4count > 10{
+		if c.c4count > 10 {
 			snap.Stats[attributes.CR] += 1
 		}
 		snap.Stats[attributes.DmgP] += c.c4()
@@ -91,10 +91,12 @@ func (c *char) skillPress() action.Info {
 
 	c.Core.Tasks.Add(func() {
 		m1 := 5
-		if c.Base.Cons >= 1 { m1 += 2 }
+		if c.Base.Cons >= 1 {
+			m1 += 2
+		}
 		for _, other := range c.Core.Player.Chars() {
 			other.AddStatus(quillKey, 10*60, true) // 10 sec duration
-			other.SetTag(quillKey, m1)              // 5 quill on press
+			other.SetTag(quillKey, m1)             // 5 quill on press
 		}
 		c.a4PressBuff()
 	}, skillPressCDStart+1)
@@ -150,10 +152,12 @@ func (c *char) skillHold() action.Info {
 
 	c.Core.Tasks.Add(func() {
 		m2 := 7
-		if c.Base.Cons >= 1 { m2 += 3 }
+		if c.Base.Cons >= 1 {
+			m2 += 3
+		}
 		for _, other := range c.Core.Player.Chars() {
 			other.AddStatus(quillKey, 15*60, true) // 15 sec duration
-			other.SetTag(quillKey, m2)              // 7 quill on hold
+			other.SetTag(quillKey, m2)             // 7 quill on hold
 		}
 		c.a4HoldBuff()
 	}, skillHoldCDStart+1)
@@ -184,10 +188,10 @@ func (c *char) quillDamageMod() {
 	c.Core.Events.Subscribe(event.OnEnemyHit, func(args ...any) {
 		atk := args[1].(*info.AttackEvent)
 		consumeStack := true
-		if atk.Info.Element != attributes.Cryo &&  atk.Info.Element != attributes.Hydro {
+		if atk.Info.Element != attributes.Cryo && atk.Info.Element != attributes.Hydro {
 			return
 		}
-		if !c.hasAccord &&  atk.Info.Element == attributes.Hydro {
+		if !c.hasAccord && atk.Info.Element == attributes.Hydro {
 			return
 		}
 

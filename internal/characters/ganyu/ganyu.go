@@ -18,11 +18,11 @@ func init() {
 
 type char struct {
 	*tmpl.Character
-	a1Expiry int
-	sagefrostCodexMaxStack int
+	a1Expiry                   int
+	sagefrostCodexMaxStack     int
 	sagefrostCodexCurrentStack int
-	hasAccord         bool
-	isEnlightened bool
+	hasAccord                  bool
+	isEnlightened              bool
 }
 
 func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) error {
@@ -41,7 +41,7 @@ func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) er
 		// default enlightened is enabled
 		enlightened = 1
 	}
-	
+
 	if enlightened != 0 {
 		c.Enlightened = character.EnlightenedYang
 	}
@@ -49,11 +49,9 @@ func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) er
 	c.SetNumCharges(action.ActionSkill, 1)
 
 	if c.Base.Cons >= 2 {
-		c.SetNumCharges(action.ActionSkill, c.Charges(action.ActionSkill)+1) 
+		c.SetNumCharges(action.ActionSkill, c.Charges(action.ActionSkill)+1)
 		c.sagefrostCodexMaxStack++
 	}
-
-	
 
 	w.Character = &c
 
@@ -62,6 +60,11 @@ func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) er
 
 func (c *char) Init() error {
 	c.enlightenedInit()
+
+	if c.Base.Cons >= 1 {
+		c.c1dmgbonus()
+	}
+
 	if c.Base.Cons >= 4 {
 		c.c4()
 	}
@@ -83,11 +86,7 @@ func (c *char) IsSoloCryo() bool {
 		}
 	}
 
-	if cryoCount > 1 {
-		return false
-	} 
-
-	return true
+	return cryoCount <= 1
 }
 
 func (c *char) enlightenedInit() {
@@ -96,7 +95,7 @@ func (c *char) enlightenedInit() {
 	}
 
 	c.isEnlightened = true
-	
+
 	c.hasAccord = c.Core.Player.HasAccord()
 	if !c.hasAccord {
 		return
@@ -116,5 +115,5 @@ func (c *char) enlightenedInit() {
 	})
 
 	c.sagefrostCodexMaxStack += 2
-	c.SetNumCharges(action.ActionSkill, c.Charges(action.ActionSkill)+1) 
+	c.SetNumCharges(action.ActionSkill, c.Charges(action.ActionSkill)+1)
 }

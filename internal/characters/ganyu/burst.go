@@ -27,8 +27,8 @@ func init() {
 	burstFrames[action.ActionSwap] = 122    // Q -> Swap
 }
 
-//assuming the icicles spawn 4 times slower if solo Cryo
-func (c* char) GiantIcicleSlowdown() int{
+// assuming the icicles spawn 4 times slower if solo Cryo
+func (c *char) GiantIcicleSlowdown() int {
 	if c.IsSoloCryo() {
 		return 4
 	}
@@ -56,7 +56,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 	burstBonus := make([]float64, attributes.EndStatType)
 	// tick every 0.3s from burstStart
 	for i := 0; i < 15*60; i += 18 * c.GiantIcicleSlowdown() {
-		//if 2+ cryo, gain 10 dmg% every 3 seconds
+		// if 2+ cryo, gain 10 dmg% every 3 seconds
 		increase := i%180 == 0
 
 		c.Core.Tasks.Add(func() {
@@ -121,7 +121,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
 
 			enemies := c.Core.Combat.EnemiesWithinArea(burstArea, nil)
 
-			//c1 frostflake bonus
+			// c1 frostflake bonus
 			if c.Base.Cons >= 1 {
 				for _, e := range enemies {
 					e.AddStatus(c1BurstKey, 18*c.GiantIcicleSlowdown(), true)

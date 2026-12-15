@@ -9,12 +9,12 @@ import (
 )
 
 const (
-	c1Key = "ganyu-c1"
+	c1Key      = "ganyu-c1"
 	c1BurstKey = "ganyu-c1-burst-bonus"
 	c2Skillkey = "ganyu-c2-discernment"
-	c4Key = "ganyu-c4"
-	c4Dur = 180
-	c6Key = "ganyu-c6"
+	c4Key      = "ganyu-c4"
+	c4Dur      = 180
+	c6Key      = "ganyu-c6"
 )
 
 // Ganyu C1: Taking DMG from a Charge Level 2 Frostflake Arrow or Frostflake Arrow Bloom decreases opponents' Cryo RES by 15% for 6s.
@@ -28,9 +28,11 @@ func (c *char) c1() info.AttackCBFunc {
 	m := make([]float64, attributes.EndStatType)
 	m[attributes.DmgP] = 0.60
 
-
 	return func(a info.AttackCB) {
-		e, ok := a.Target.(*enemy.Enemy); if !ok { return }
+		e, ok := a.Target.(*enemy.Enemy)
+		if !ok {
+			return
+		}
 		if e.Type() != info.TargettableEnemy {
 			return
 		}
@@ -83,7 +85,7 @@ func (c *char) c4() {
 					x.RemoveTag(c4Key)
 					return nil
 				}
-				m[attributes.DmgP] = min(float64(x.GetTag(c4Key)) * 0.15, 0.5)
+				m[attributes.DmgP] = min(float64(x.GetTag(c4Key))*0.15, 0.5)
 				return m
 			},
 		})

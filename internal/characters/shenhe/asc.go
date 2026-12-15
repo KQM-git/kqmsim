@@ -24,7 +24,7 @@ func (c *char) a4PressBuff() {
 				switch a.Info.AttackTag {
 				case attacks.AttackTagNormal:
 				case attacks.AttackTagExtra:
-				case attacks.AttackTagPlunge:	
+				case attacks.AttackTagPlunge:
 				case attacks.AttackTagElementalArt:
 				case attacks.AttackTagElementalArtHold:
 				case attacks.AttackTagElementalBurst:

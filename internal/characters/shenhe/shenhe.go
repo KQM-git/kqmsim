@@ -15,7 +15,7 @@ type char struct {
 	burstBuff []float64
 	c2buff    []float64
 	c4count   int
-	hasAccord         bool
+	hasAccord bool
 }
 
 func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) error {
@@ -52,11 +52,11 @@ func (c *char) Init() error {
 
 	c.skillBuff = make([]float64, attributes.EndStatType)
 	c.skillBuff[attributes.DmgP] = 0.15
-	
-	if c.Base.Cons >=2{
+
+	if c.Base.Cons >= 2 {
 		c.skillBuff[attributes.DmgP] = 0.6
 	}
-	
+
 	c.quillDamageMod()
 
 	c.burstBuff = make([]float64, attributes.EndStatType)

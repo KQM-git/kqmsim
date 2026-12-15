@@ -13,10 +13,9 @@ import (
 )
 
 const (
-	ganyuSkillkey = "ganyu-skill"
+	ganyuSkillkey          = "ganyu-skill"
 	ganyuSagefrostCodexkey = "ganyu-sagefrost-codex"
 )
-
 
 var skillFrames []int
 
@@ -61,18 +60,18 @@ func (c *char) Skill(p map[string]int) (action.Info, error) {
 
 	c.Core.Status.Add(ganyuSkillkey, 60*6)
 
-	if c.hasAccord{
-		if !c.IsSoloCryo(){
+	if c.hasAccord {
+		if !c.IsSoloCryo() {
 			c.addSagefrostCodexStack()
 		}
 	}
 
-	if c.Base.Cons >= 2{
+	if c.Base.Cons >= 2 {
 		c.Core.Status.Add(c2Skillkey, 60*10)
 		m := make([]float64, attributes.EndStatType)
 		m[attributes.ATKP] = 0.5
 		c.AddStatMod(character.StatMod{
-			Base:         modifier.NewBase("ganyu-c2-discernment", 600),
+			Base: modifier.NewBase("ganyu-c2-discernment", 600),
 			Amount: func() []float64 {
 				return m
 			},

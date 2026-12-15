@@ -145,12 +145,12 @@ func (c *char) Aimed(p map[string]int) (action.Info, error) {
 				c1cb,
 			)
 
-			//Ganyu 2+ Cryo sagefrostcodex bloom
+			// Ganyu 2+ Cryo sagefrostcodex bloom
 			if c.StatusIsActive(ganyuSagefrostCodexkey) {
 				ai.Abil = "Sagefrost Codex Bloom"
-					ai.Mult = ffb[c.TalentLvlAttack()] * 2
-					ai.HitWeakPoint = false
-					c.Core.QueueAttackWithSnap(
+				ai.Mult = ffb[c.TalentLvlAttack()] * 2
+				ai.HitWeakPoint = false
+				c.Core.QueueAttackWithSnap(
 					ai,
 					snap,
 					combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 5),
@@ -165,13 +165,11 @@ func (c *char) Aimed(p map[string]int) (action.Info, error) {
 				if c.sagefrostCodexCurrentStack == 0 {
 					c.DeleteStatus(ganyuSagefrostCodexkey)
 				}
-		}
+			}
 
 			// first shot/bloom do not benefit from a1
 			c.a1Expiry = c.Core.F + 60*5
-
 		}, aimedHitmarks[hold]-skip)
-
 	} else {
 		c.Core.QueueAttack(
 			ai,
@@ -195,11 +193,11 @@ func (c *char) Aimed(p map[string]int) (action.Info, error) {
 	}, nil
 }
 
-func (c *char) EnlightenmentAimedMult() int{
+func (c *char) EnlightenmentAimedMult() int {
 	if c.hasAccord {
-		if c.IsSoloCryo() && c.Core.Status.Duration(ganyuSkillkey) > 0{
+		if c.IsSoloCryo() && c.Core.Status.Duration(ganyuSkillkey) > 0 {
 			return 3
-			}
 		}
+	}
 	return 1
 }

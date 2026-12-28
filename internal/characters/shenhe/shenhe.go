@@ -16,6 +16,7 @@ type char struct {
 	c2buff    []float64
 	c4count   int
 	hasAccord bool
+	c6QuillAtk *info.AttackEvent
 }
 
 func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) error {
@@ -51,10 +52,10 @@ func (c *char) Init() error {
 	c.enlightenedInit()
 
 	c.skillBuff = make([]float64, attributes.EndStatType)
-	c.skillBuff[attributes.DmgP] = 0.15
+	c.skillBuff[attributes.DmgP] = 0.35
 
 	if c.Base.Cons >= 2 && c.Enlightened.IsSome() && c.hasAccord {
-		c.skillBuff[attributes.DmgP] = 0.6
+		c.skillBuff[attributes.DmgP] = 0.8
 	}
 
 	c.quillDamageMod()

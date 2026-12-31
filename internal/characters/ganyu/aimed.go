@@ -73,9 +73,13 @@ func (c *char) Aimed(p map[string]int) (action.Info, error) {
 		ai.Element = attributes.Physical
 		ai.Mult = aim[c.TalentLvlAttack()]
 	}
+
 	// TODO: not sure if this works as intended
 	skip := 0
+	usedC6 := false
+
 	if c.Core.Status.Duration(c6Key) > 0 && hold == attacks.AimParamLv2 {
+		usedC6 = true
 		c.Core.Status.Delete(c6Key)
 		c.Core.Log.NewEvent(c6Key+" proc used", glog.LogCharacterEvent, c.Index()).
 			Write("char", c.Index())
@@ -89,9 +93,18 @@ func (c *char) Aimed(p map[string]int) (action.Info, error) {
 			// make sure Frostflake Arrow and Bloom have the correct values
 			ai.Abil = "Frostflake Arrow"
 			ai.Element = attributes.Cryo
-			ai.Mult = ffa[c.TalentLvlAttack()]
+			ai.Mult = ffa[c.TalentLvlAttack()] * float64(c.EnlightenmentAimedMult())
 
 			snap := c.Snapshot(&ai)
+
+			if usedC6 {
+				old := snap.Stats[attributes.CD]
+				snap.Stats[attributes.CD] += .60
+				c.Core.Log.NewEvent("C6 adding CDMG", glog.LogCharacterEvent, c.Index()).
+					Write("old", old).
+					Write("new", snap.Stats[attributes.CD])
+			}
+
 			// A1:
 			// After firing a Frostflake Arrow, the CRIT Rate of subsequent Frostflake Arrows
 			// and their resulting bloom effects is increased by 20% for 5s.
@@ -106,6 +119,7 @@ func (c *char) Aimed(p map[string]int) (action.Info, error) {
 			}
 
 			c1cb := c.c1()
+			c.c1dmgbonus()
 			c.Core.QueueAttackWithSnap(
 				ai,
 				snap,
@@ -121,7 +135,7 @@ func (c *char) Aimed(p map[string]int) (action.Info, error) {
 			)
 
 			ai.Abil = "Frostflake Arrow Bloom"
-			ai.Mult = ffb[c.TalentLvlAttack()]
+			ai.Mult = ffb[c.TalentLvlAttack()] * float64(c.EnlightenmentAimedMult())
 			ai.HitWeakPoint = false
 			c.Core.QueueAttackWithSnap(
 				ai,
@@ -130,6 +144,30 @@ func (c *char) Aimed(p map[string]int) (action.Info, error) {
 				travel+18, // bloom always hits 18f after the arrow
 				c1cb,
 			)
+
+			c.consumeLotus()
+
+			// Ganyu 2+ Cryo sagefrostcodex bloom
+			if c.StatusIsActive(ganyuSagefrostCodexkey) {
+				ai.Abil = "Sagefrost Codex Bloom"
+				ai.Mult = ffb[c.TalentLvlAttack()] * 2
+				ai.HitWeakPoint = false
+				c.Core.QueueAttackWithSnap(
+					ai,
+					snap,
+					combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 5),
+					travel+18, // bloom always hits 18f after the arrow
+					c1cb,
+				)
+				previous := c.sagefrostCodexCurrentStack
+				c.sagefrostCodexCurrentStack--
+				c.Core.Log.NewEvent("consuming sagefrost codex stack", glog.LogCharacterEvent, c.Index()).
+					Write("previous sagefrost codex stacks", previous).
+					Write("new sagefrost codex stacks", c.sagefrostCodexCurrentStack)
+				if c.sagefrostCodexCurrentStack == 0 {
+					c.DeleteStatus(ganyuSagefrostCodexkey)
+				}
+			}
 
 			// first shot/bloom do not benefit from a1
 			c.a1Expiry = c.Core.F + 60*5
@@ -155,4 +193,13 @@ func (c *char) Aimed(p map[string]int) (action.Info, error) {
 		CanQueueAfter:   aimedHitmarks[hold] - skip,
 		State:           action.AimState,
 	}, nil
+}
+
+func (c *char) EnlightenmentAimedMult() int {
+	if c.hasAccord {
+		if c.IsSoloCryo() && c.Core.Status.Duration(ganyuSkillkey) > 0 {
+			return 3
+		}
+	}
+	return 1
 }
